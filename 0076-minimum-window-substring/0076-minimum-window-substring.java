@@ -1,27 +1,39 @@
 class Solution {
-    private boolean contains(int[] mapS, int[] mapT){
-        for(int i = 0; i < 256; i++){
-            if(mapT[i] > mapS[i]){
-                return false;
-            }
-        }
-        return true;
-    }
     public String minWindow(String s, String t) {
-        int[] mapS = new int[256];
-        int[] mapT = new int[256];
-        for(char ch : t.toCharArray()) mapT[ch]++;
-        int left = 0, minLen = Integer.MAX_VALUE, startIndex = -1;
-        for(int right = 0; right < s.length(); right++){
-            mapS[s.charAt(right)]++;
-            while(contains(mapS, mapT)){
-                if((right - left + 1) < minLen){
-                    minLen = right - left + 1;
-                    startIndex = left;
-                }
-                mapS[s.charAt(left++)]--;
-            }
+        int m = s.length(), n = t.length();
+        if(n == 0 || m < n) return "";
+        Map<Character, Integer> map = new HashMap<>();
+        for(int k = 0; k < n; k++){
+            char ch = t.charAt(k);
+            map.put(ch, map.getOrDefault(ch, 0) + 1);
         }
-        return minLen == Integer.MAX_VALUE ? "" : s.substring(startIndex, startIndex+minLen); 
+        int i = 0, j = 0;
+        int count = 0;
+        int minLen = Integer.MAX_VALUE;
+        int startIndex = -1;
+        while(j < m){
+            char c = s.charAt(j);
+            if(map.containsKey(c)){
+                int freq = map.get(c);
+                if(freq > 0) count++;
+                map.put(c, freq-1);
+            }
+            while(count == n){
+                int len = j - i + 1;
+                if(len < minLen){
+                    minLen = len;
+                    startIndex = i;
+                }
+                char left = s.charAt(i);
+                if(map.containsKey(left)){
+                    int freq  = map.get(left);
+                    map.put(left, freq+1);
+                    if(freq >= 0) count--;
+                }
+                i++;
+            }
+            j++;
+        }
+        return startIndex == -1 ? "" : s.substring(startIndex, startIndex+minLen);
     }
 }
